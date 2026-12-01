@@ -4,7 +4,7 @@ metaTitle: "Connecting to PostgreSQL databases | Prisma's Data Guide"
 metaDescription: "Before you can manage your data with PostgreSQL, you need to be able to connect to the database server.  In this guide, we'll use the `psql` command line client to demonstrate how to connect to PostgreSQL databases."
 metaImage: '/social/generic-postgresql.png'
 authors: ['justinellingwood']
-lastUpdated: 2026-10-01
+lastUpdated: 2026-12-01
 ---
 
 ## Introduction
@@ -17,7 +17,7 @@ In a companion guide, you can find out how to [configure PostgreSQL's authentica
 
 If your database client or library requests a connection URI, you may want to look at our guide on [understanding PostgreSQL connection URIs](/postgresql/short-guides/connection-uris) instead.
 
-If an app's setup asks for a Postgres connection string and you don't have a database yet, you can get one by creating a database with a hosted provider. With [Prisma Postgres](https://www.prisma.io/postgres), `npx create-db` prints a connection string for a temporary database in seconds with no account. That database is deleted after 24 hours unless you claim it with a Prisma account. See [how to fix a missing `DATABASE_URL`](https://www.prisma.io/postgres/database-url-missing) for where the string goes in your app.
+If an app's setup asks for a Postgres connection string and you don't have a database yet, you can get one by creating a database with a hosted provider. With [Prisma Postgres](https://www.prisma.io/postgres), `npx create-db` prints a connection string for a temporary database in seconds with no account. That database is deleted after 72 hours unless you claim it with a Prisma account. See [how to fix a missing `DATABASE_URL`](https://www.prisma.io/postgres/database-url-missing) for where the string goes in your app.
 
 ## Basic information about the `psql` client
 
