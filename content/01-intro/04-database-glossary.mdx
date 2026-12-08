@@ -761,7 +761,9 @@ This glossary is a work in progress and a living document. We intend to update i
   in direct opposition to search functionality that relies only on metadata,
   partial text sources, and other incomplete assessments. Full-text search
   relies on indexes built by natural language-aware parsers that analyze and
-  categorize the text within documents.
+  categorize the text within documents. [Postgres full-text
+  search](https://www.prisma.io/blog/you-dont-need-elasticsearch-postgres-already-has-full-text-search)
+  is built into the database.
 </AnchorItem>
 
 <AnchorItem id="graph-database" title="Graph database">
@@ -981,16 +983,17 @@ This glossary is a work in progress and a living document. We intend to update i
 </AnchorItem>
 
 <AnchorItem id="migration" title="Migration (database, schema)">
-  Database or schema migrations are processes used to transform a database
-  structure to a new design. This involves operations to modify the existing
-  schema of a database or table as well as transforming any existing data to fit
-  the new structure. Database migrations are often built upon one another and
-  stored as an ordered list in version control so that the current database
-  structure can be built from any previous version by sequentially applying the
-  migration files. Often, developers must make decisions about how best to
-  modify existing data to fit the new structure which might include columns that
-  did not previously exist or changes to data that are difficult to easily
-  reverse.
+  [Database or schema
+  migrations](/types/relational/what-are-database-migrations) are processes used
+  to transform a database structure to a new design. This involves operations to
+  modify the existing schema of a database or table as well as transforming any
+  existing data to fit the new structure. Database migrations are often built
+  upon one another and stored as an ordered list in version control so that the
+  current database structure can be built from any previous version by
+  sequentially applying the migration files. Often, developers must make
+  decisions about how best to modify existing data to fit the new structure
+  which might include columns that did not previously exist or changes to data
+  that are difficult to easily reverse.
 </AnchorItem>
 
 <AnchorItem id="mongodb" title="MongoDB">
