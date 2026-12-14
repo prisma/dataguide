@@ -1,8 +1,8 @@
 /*
  * Design tokens
  *
- * The Data Guide follows the Prisma brand (neutrals, typography, logo colors) and keeps its
- * own violet accent to stand apart from prisma.io and the Prisma docs.
+ * The Data Guide follows the Prisma brand (neutrals, typography, logo colors). Highlights
+ * (active navigation, hover states, focus rings) use neutral ink tones, not a color accent.
  */
 :root {
   /* Prisma brand colors (logo) */
@@ -23,12 +23,12 @@
   --border: #e5e5e4;
   --border-strong: #d6d6d3;
 
-  /* Data Guide accent */
-  --accent: #5a3fd8;
-  --accent-strong: #43309e;
-  --accent-soft: #f3f0ff;
-  --accent-border: #dcd4ff;
-  --accent-underline: rgba(90, 63, 216, 0.4);
+  /* Data Guide highlight (neutral) */
+  --accent: #151515;
+  --accent-strong: #151515;
+  --accent-soft: rgba(21, 21, 21, 0.07);
+  --accent-border: var(--border-strong);
+  --accent-underline: rgba(21, 21, 21, 0.35);
 
   /* Dark hero */
   --hero-bg: #16122b;
@@ -62,7 +62,7 @@
   --muted-font-color: var(--text-muted);
   --sidebar-font-color: var(--text);
   --tooltip-bg-color: var(--ink);
-  --link-light-color: #b9adff;
+  --link-light-color: #d6d6d3;
   --grey-color: var(--text);
 
   /* Code blocks */
