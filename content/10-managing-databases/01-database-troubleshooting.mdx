@@ -280,7 +280,7 @@ Changes to database queries, even if they are small, can impact an application. 
 
 Inspect source control changes to look for recent changes to database access (SQL statements or ORM usage). Try to isolate queries that are related to specific areas of the application that are impacted.
 
-If there are no indications of changes to database access, another possibility is that the database schema has changed, but migrations have not been run. Look for any recent migrations that might still need to be applied to the production database.
+If there are no indications of changes to database access, another possibility is that the database schema has changed, but the [database migrations](/types/relational/what-are-database-migrations) have not been run. Look for any recent migrations that might still need to be applied to the production database.
 
 ### Client and server code
 
