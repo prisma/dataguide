@@ -3,7 +3,7 @@ import styled from 'styled-components'
 import { stringify } from '../utils/stringify'
 
 // The "On this page" navigation shown next to an article on wide screens. It stays in view
-// while reading, and a gradient marker follows the sections that are on screen.
+// while reading, and a marker follows the sections that are on screen.
 
 interface TocItem {
   url?: string
@@ -204,7 +204,7 @@ const Thumb = styled.div`
   height: var(--thumb-height);
   width: 2px;
   border-radius: 0 2px 2px 0;
-  background-image: linear-gradient(180deg, #00bbcb, #f00e5c, #f43531);
+  background: var(--text-strong);
   transition:
     top 0.15s linear,
     height 0.15s linear,
@@ -241,14 +241,8 @@ const Links = styled.div`
     &:hover {
       color: var(--text-strong);
     }
-    /* The gradient is only painted behind active entries: behind grey text it would tint the
-       glyph edges on 1x screens. It's the docs' spectrum, with pink and red deepened to keep
-       4.5:1 contrast for 14px text. */
     &[data-active='true'] {
-      color: transparent;
-      background-image: linear-gradient(85deg, #9333ea, #d11a4b, #d62d2d, #d11a4b, #9333ea);
-      background-clip: text;
-      -webkit-background-clip: text;
+      color: var(--text-strong);
     }
 
     @media (prefers-reduced-motion: reduce) {

@@ -89,7 +89,7 @@ const NextPrevious = ({ slug }: { slug: string }) => {
             <span className="direction">Previous</span>
             <Link to={urlGenerator(previous.url)}>
               <span className="icon">
-                <ArrowLeft color="#5A3FD8" />
+                <ArrowLeft color="#151515" />
               </span>
               <div className="title">{previous.title}</div>
             </Link>
@@ -105,7 +105,7 @@ const NextPrevious = ({ slug }: { slug: string }) => {
             <Link to={urlGenerator(next.url)}>
               <div className="title">{next.title}</div>
               <span className="icon">
-                <ArrowRight color="#5A3FD8" />
+                <ArrowRight color="#151515" />
               </span>
             </Link>
           </div>
