@@ -141,6 +141,6 @@ There's no silver bullet for optimizing queries. However, diligent efforts to an
 
 <PrismaOutlinks>
 
-If you are using Prisma with PostgreSQL, its built-in [budgets middleware](https://www.prisma.io/docs/orm/middleware/built-in-budgets) reports queries that took too long, and its [lints middleware](https://www.prisma.io/docs/orm/middleware/built-in-lints) blocks or warns about risky query shapes before they run.
+If you are using Prisma ORM with PostgreSQL, you can add [middleware](https://www.prisma.io/docs/orm/middleware/how-middleware-works) that logs how long each query took, or blocks a risky one, such as a `DELETE` with no `WHERE` clause, before it reaches the database.
 
 </PrismaOutlinks>
