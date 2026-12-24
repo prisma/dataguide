@@ -5,7 +5,7 @@ import Clear from '../icons/Clear'
 import Search from '../components/search'
 import Sidebar from '../components/sidebar'
 import { HeaderProps } from '../interfaces/Layout.interface'
-import { Link } from 'gatsby'
+import { withPrefix } from 'gatsby'
 import { useLocation } from '../hooks/useLocation'
 import { headerCtaUrl } from '../cta'
 
@@ -230,6 +230,8 @@ const Header = ({ headerProps }: HeaderViewProps) => {
   const toggleMobileNav = () => setShowMobileNav(!showMobileNav)
 
   const changeHitsStatus = (status: boolean) => setShowDataguideBtn(!status)
+  // A Gatsby Link writes the home page as /dataguide/, which redirects to /dataguide
+  const homeHref = withPrefix(headerProps.logoLink).replace(/\/$/, '') || '/'
   return (
     <HeaderWrapper>
       <div className={'container'}>
@@ -241,13 +243,13 @@ const Header = ({ headerProps }: HeaderViewProps) => {
             <span className="separator" aria-hidden="true">
               /
             </span>
-            <Link className="product" to={headerProps.logoLink}>
+            <a className="product" href={homeHref}>
               dataguide
-            </Link>
+            </a>
           </Wordmark>
         </HeaderNav>
         <noscript>
-          <Link to="/">Browse all Data Guide topics</Link>
+          <a href={homeHref}>Browse all Data Guide topics</a>
         </noscript>
         <SearchContainer>
           {!showMobileNav && (
