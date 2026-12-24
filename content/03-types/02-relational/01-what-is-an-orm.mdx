@@ -1,13 +1,16 @@
 ---
 title: 'What is an ORM?'
-metaTitle: 'What is an ORM (Object Relational Mapper)?'
-metaDescription: "What are ORMs and how are they useful? In this guide, we'll explain what ORMs are and why they are helpful for many projects."
+metaTitle: 'What is an ORM? Object Relational Mapper explained'
+metaDescription: 'ORM stands for Object Relational Mapper. Learn what an ORM does, how it works, its pros and cons, and when raw SQL is the better choice, with examples.'
 authors: ['justinellingwood']
+lastUpdated: 2026-12-14
 ---
 
 ## Introduction
 
-What is an ORM and why are they so common when working with database? If you are new to programming applications backed by relational databases, you may have come across the term ORM during your research. In this guide, we'll briefly cover what an ORM is and how they can be helpful.
+An [ORM](/intro/database-glossary#orm), short for **Object Relational Mapper**, is a library that lets your application work with a relational database using the objects, classes, or types of your programming language instead of hand-written SQL. You describe your data once, and the ORM turns your method calls into SQL queries and turns the rows that come back into objects your code can use.
+
+This guide explains what an ORM does, shows a small example, looks at how ORMs work under the hood, and covers the trade-offs so you can decide whether you need one.
 
 <PrismaOutlinks>
 
@@ -17,32 +20,201 @@ What is an ORM and why are they so common when working with database? If you are
 
 ## What is an ORM?
 
-An [ORM](/intro/database-glossary#orm), or Object Relational Mapper, is a piece of software designed to translate between the data representations used by databases and those used in object-oriented programming. Basically, these two ways of working with data don't naturally fit together, so an ORM attempts to bridge the gap between the two systems' data designs.
+Relational databases store data in tables made of rows and columns, and they link tables together with keys. Application code usually works with something different: objects, classes, structs, or typed records that hold other objects inside them. A user object might carry a list of that user's posts, while in the database the users and posts live in two separate tables.
 
-From a developer's perspective, an ORM allows you to work with database-backed data using the same object-oriented structures and mechanisms you'd use for any type of internal data. The promise of ORMs is that you won't need to rely on special techniques or necessarily learn a new querying language like [SQL](/intro/database-glossary#sql) to be productive with your data.
+These two ways of organizing data don't naturally fit together, a gap often called the object-relational impedance mismatch. An ORM sits between your application and the database and bridges it. It maps:
 
-In general, ORMs serve as an abstraction layer between the application and the database. They attempt to increase developer productivity by removing the need for boilerplate code and avoiding the use of awkward techniques that might break the idioms and ergonomics that you expect from your language of choice.
+- **tables** to classes, models, or types
+- **rows** to objects or records
+- **columns** to fields or properties
+- **foreign keys** to relations, such as `user.posts`
+
+As a developer, you can then read and write database-backed data with the same structures and habits you use for any other data in your program. The ORM handles the SQL, the conversion of values between database types and language types, and the bookkeeping that ties related records together. You don't have to become a [SQL](/intro/database-glossary#sql) expert to be productive, although knowing the basics helps, as you'll see below.
+
+## What an ORM looks like in practice
+
+Say you have two tables, `users` and `posts`, where each post has an `author_id` that points at a user. You want to load one user together with all of their posts.
+
+With raw SQL, you write the query yourself, usually with a [join](/types/relational/what-are-joins-in-sql):
+
+```sql
+SELECT users.id, users.name, posts.title
+FROM users
+JOIN posts ON posts.author_id = users.id
+WHERE users.email = 'alice@example.com';
+```
+
+The database returns flat rows, repeating the user's details once for every post:
+
+```text output
+[
+  { id: 1, name: 'Alice', title: 'Hello, world' },
+  { id: 1, name: 'Alice', title: 'Second post' }
+]
+```
+
+To get a single user object with a list of posts, your code then has to group those rows by hand. In a real application, you would also pass the email as a query parameter instead of writing it into the SQL string.
+
+With an ORM, you ask for the data in terms of your models. Here is the same query in TypeScript with Prisma ORM 8, which is a release candidate at the time of writing, so details of its API may still change:
+
+```typescript
+import { db } from './src/prisma/db'
+
+const user = await db.orm.public.User.where({ email: 'alice@example.com' })
+  .include('posts')
+  .first()
+
+console.dir(user, { depth: null })
+```
+
+The result is already shaped the way your code wants it, with the posts nested inside the user:
+
+```text output
+{
+  email: 'alice@example.com',
+  id: 1,
+  name: 'Alice',
+  posts: [
+    { authorId: 1, id: 1, title: 'Hello, world' },
+    { authorId: 1, id: 2, title: 'Second post' }
+  ]
+}
+```
+
+The ORM wrote the SQL and assembled the nested object. Because the result is typed from your models, your editor also knows that every post has a `title` that is a string, and TypeScript rejects a typo such as `user.post` before you run anything.
+
+## How does an ORM work?
+
+ORMs differ in their details, but most of them do the same four jobs.
+
+### Mapping tables to objects or types
+
+First, you describe your data model to the ORM. Depending on the ORM, you do this with classes and annotations, with a schema file, or by letting the ORM read your existing tables. In Prisma ORM 8 the description lives in a file called the contract. These are the two models behind the example above:
+
+```prisma
+// use prisma-8
+
+model User {
+  id    Int    @id @default(autoincrement())
+  email String @unique
+  name  String
+  posts Post[]
+
+  @@map("users")
+}
+
+model Post {
+  id       Int    @id @default(autoincrement())
+  title    String
+  author   User   @relation(fields: [authorId], references: [id])
+  authorId Int    @map("author_id")
+
+  @@map("posts")
+}
+```
+
+`@@map` and `@map` tell the ORM which table and column each model and field corresponds to, so your code can say `authorId` while the column is called `author_id`.
+
+### Generating queries
+
+When you call a method such as `where(...)` or `first()`, the ORM builds the matching SQL statement, sends it to the database through a database driver, and converts the result into objects. ORMs typically send the values you pass in as query parameters, separate from the SQL text, which protects everyday queries from SQL injection.
+
+### Handling relations
+
+Relations are where ORMs save the most code. Because the ORM knows that a post belongs to a user, it can load related records for you, fill in foreign keys when you create records together, and return nested results like the one above.
+
+### Managing schema changes
+
+Many ORMs also come with a migration tool. When you change your models, for example by adding a field, the tool works out the SQL needed to bring the tables up to date. These [database migrations](/types/relational/what-are-database-migrations) are files you can review, commit, and apply to each environment in the same order.
+
+You will also see two styles of ORM. In the **active record** style, each object knows how to save itself, as in `user.save()`. In the **data mapper** style, plain objects hold the data and a separate layer reads and writes them. Both map tables to objects; they differ in where the database code lives.
 
 <PostgresCallout />
 
-## Do I need an ORM?
+## Benefits of using an ORM
 
-While ORMs can be helpful, it's important to view them as a tool. They won't be useful in every scenario and there may be trade-offs you need to account for.
+- **Productivity.** Common reads and writes take a line or two instead of a SQL string plus the code to turn rows into objects.
+- **Type safety.** In typed languages, many ORMs check field names and value types at compile time, so a renamed column shows up as an error in your editor instead of a crash in production.
+- **Less boilerplate.** The ORM takes care of value conversion and of grouping joined rows into nested objects.
+- **Schema migrations.** Your data model and your database tables stay in step, and every change is recorded in a file you can review.
+- **Safer queries by default.** Parameterized queries are the normal path, so building SQL by gluing strings together, a common source of injection bugs, becomes the exception.
 
-In general, an ORM might be a good fit if you are using many object-oriented features of your language to manage a lot of state. The implications of managing state encapsulated in objects that have complex inheritance relationships, for instance, may be difficult to account for manually. They can also help get your project off the ground easier and can manage changes in your data structure through functionality like schema migration.
+## Drawbacks and trade-offs
 
-While ORMs are often useful, they're not perfect. Sometimes the level of abstraction introduced by an ORM can make debugging difficult. There are also times when the representation the ORM uses to translate between the database and your application might not be completely accurate or might leak details of your internal implementation. These may be problems for certain use cases.
+ORMs are a tool, and like any tool they have costs.
 
-It's important to understand what your project's requirements are and how you want to spend your resources when building your software. ORMs are a tool that can help you build database-backed applications more easily, but you'll have to decide for yourself if add value for your project.
+- **Abstraction hides the SQL.** It is easy to write code without knowing which queries it sends. That is convenient until something is slow and you need to find out why.
+- **Performance surprises.** The classic example is the **N+1 query problem**. You load a list of 100 users, then loop over them and load each user's posts: 1 query for the users plus 100 queries for the posts. Most ORMs let you load the relation up front instead, such as `.include('posts')` in the example above, but you have to know to use it.
+- **Harder debugging.** When a query fails or returns something unexpected, you have to work out what the ORM generated. Most ORMs can log their SQL, and that log is the first place to look.
+- **Not everything fits.** Complex reports, window functions, bulk updates, and database-specific features can be awkward or impossible to express through an ORM's API. Most ORMs let you drop down to raw SQL for those cases.
+- **Leaky mapping.** The object view of your data is never a perfect match for the tables underneath, and sometimes details of one side leak into the other.
+
+### Do I need an ORM?
+
+It's important to view an ORM as a tool: it won't be useful in every project. These questions help you decide.
+
+An ORM is usually a good fit when:
+
+- your application does a lot of everyday create, read, update, and delete work
+- you want typed results and editor help in a language such as TypeScript, C#, or Java
+- several people work on the same codebase and you want one consistent way to access data
+- you want your schema changes managed as migrations alongside your code
+
+Raw SQL or a query builder may be the better choice when:
+
+- your application is mostly reporting or analytics, with large, hand-tuned queries
+- you need precise control over every query for performance reasons
+- the project is a small script where a database driver and a few queries are enough
+- you depend heavily on features of your database that the ORM doesn't support
+
+Many teams combine the two: an ORM for most of the application, and raw SQL for the handful of queries that need it. Whatever you choose, learning the basics of SQL pays off, because it helps you understand what your ORM is doing and when to step around it.
+
+## ORM vs query builder vs raw SQL
+
+These are the three common ways an application talks to a relational database, and they sit on a scale from most control to most abstraction.
+
+With **raw SQL**, you write every query yourself and send it through a database driver. You get full control and full access to your database's features, and you also own all the code that turns rows into application data.
+
+A **query builder** lets you build SQL with functions in your programming language, such as `select(...)`, `where(...)`, and `join(...)`. It stays close to SQL, so you still think in tables and columns, but it helps you avoid syntax errors and string concatenation.
+
+An **ORM** goes a step further and lets you think in terms of your models and their relations, generating the SQL for you.
+
+Our [comparison of SQL, query builders, and ORMs](/types/relational/comparing-sql-query-builders-and-orms) looks at the strengths and weaknesses of each approach in more detail.
+
+## Popular ORMs by language
+
+Most programming languages have at least one widely used ORM. Here are some well-known examples, in no particular order:
+
+- **JavaScript and TypeScript:** Prisma ORM, TypeORM, Sequelize, Drizzle ORM, MikroORM
+- **Python:** SQLAlchemy, the Django ORM, Peewee
+- **Java:** Hibernate, EclipseLink
+- **Ruby:** Active Record (part of Ruby on Rails), Sequel
+- **PHP:** Eloquent (part of Laravel), Doctrine ORM
+- **C# and .NET:** Entity Framework Core, NHibernate
+- **Go:** GORM
+
+They differ in style, in how you define your models, and in how much SQL they expect you to write.
+
+## FAQ
+
+### What does ORM stand for?
+
+ORM stands for Object Relational Mapper, also called object-relational mapping. It is a library that maps the tables and rows of a relational database to the objects or types of a programming language.
+
+### Is an ORM a database?
+
+No. An ORM is a library that runs inside your application and talks to a database for you. You still need a database, such as PostgreSQL, MySQL, or SQLite, to store the data.
+
+### Do I still need to know SQL if I use an ORM?
+
+You can get started without much SQL, but knowing the basics helps a lot. It lets you understand the queries your ORM generates, spot performance problems such as the N+1 query problem, and write raw SQL for the cases your ORM doesn't cover.
+
+### Is an ORM slower than SQL?
+
+An ORM generates SQL, so the database does the same kind of work either way. The ORM adds some overhead in your application for building queries and converting results, which is usually small. Bigger slowdowns tend to come from the queries an ORM is asked to run, such as loading related records in a loop. When a specific query matters, check the SQL your ORM sends, and write that query in raw SQL if you need to.
 
 ## Conclusion
 
-In this guide, we took a brief look at what ORMs are and how they can be useful. In general, it's a good idea to ask yourself early on whether an ORM would help your project. Evaluating the trade-offs can be a good exercise to help you understand how you wish to focus your efforts.
+An ORM, or Object Relational Mapper, lets you work with a relational database through the objects and types of your programming language. It generates queries, handles relations, and often manages migrations, which saves time and catches mistakes early. The trade-off is a layer of abstraction that can hide slow queries and make some problems harder to debug.
 
-To take a look at how ORMs compare to other ways of interacting with databases, take a look at our [comparison of SQL, query builders, and ORMs](/types/relational/comparing-sql-query-builders-and-orms).
-
-<PrismaOutlinks>
-
-[Prisma ORM](https://www.prisma.io/docs/orm) is an ORM focused on making it easy for Node.js and TypeScript applications to work with databases. You can learn more about how it works on the [core concepts page](https://www.prisma.io/docs/orm/core-concepts).
-
-</PrismaOutlinks>
+A good rule of thumb is to use an ORM for the everyday work of your application, learn enough SQL to see what it's doing, and reach for raw SQL when a query needs more control.
